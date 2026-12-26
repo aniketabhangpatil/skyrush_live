@@ -1,7 +1,8 @@
-const API_BASE = '/api';
+const API = `${(import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')}/api`;
 
-// Matches backend authoritative Aviator curve exactly:
+// Aviator multiplier configuration
 // M(t) = exp(0.08 * t + 0.0045 * t^2)
+
 export const CURVE_LINEAR = 0.08;
 export const CURVE_QUAD = 0.0045;
 export const MAX_MULTIPLIER = 150;
@@ -9,6 +10,7 @@ export const MAX_MULTIPLIER = 150;
 export function calculateMultiplier(elapsedSeconds) {
   const t = Math.max(0, Number(elapsedSeconds) || 0);
   const raw = Math.exp(CURVE_LINEAR * t + CURVE_QUAD * t * t);
+
   return Math.min(MAX_MULTIPLIER, Math.max(1, Number(raw.toFixed(2))));
 }
 
@@ -22,7 +24,9 @@ export class ApiError extends Error {
 }
 
 export async function apiCall(path, { method = 'GET', body, token } = {}) {
-  const response = await fetch(`${API_BASE}${path}`, {
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+
+  const response = await fetch(`${API}${normalizedPath}`, {
     method,
     headers: {
       'Content-Type': 'application/json',
@@ -32,9 +36,11 @@ export async function apiCall(path, { method = 'GET', body, token } = {}) {
   });
 
   const data = await response.json().catch(() => ({}));
+
   if (!response.ok) {
     throw new ApiError(data.message || 'Request failed', response.status, data);
   }
+
   return data;
 }
 
@@ -48,10 +54,9 @@ export function formatMult(value) {
   return `${n.toFixed(2)}x`;
 }
 
-// Authentic Aviator tier colors:
-// low (<2x): electric cyan/blue | mid (2x-9.99x): royal purple | legend (10x+): molten gold/pink
 export function getMultiplierTier(value) {
   const n = Number(value) || 1;
+
   if (n >= 10) return 'legend';
   if (n >= 5) return 'high';
   if (n >= 2) return 'mid';
@@ -60,11 +65,16 @@ export function getMultiplierTier(value) {
 
 export function formatTimeAgo(timestampMs) {
   if (!timestampMs) return '—';
+
   const diffSec = Math.max(0, Math.floor((Date.now() - timestampMs) / 1000));
+
   if (diffSec < 60) return `${diffSec}s ago`;
+
   const diffMin = Math.floor(diffSec / 60);
   if (diffMin < 60) return `${diffMin}m ago`;
+
   const diffHr = Math.floor(diffMin / 60);
   if (diffHr < 24) return `${diffHr}h ago`;
+
   return new Date(timestampMs).toLocaleDateString();
 }
