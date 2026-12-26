@@ -1605,3 +1605,131 @@ button:disabled {
 @media (max-width: 390px) {
   .bet-controls-grid { grid-template-columns: 1fr; gap: 8px; }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* SKYRUSH: Compact mobile betting boards */
+@media (max-width: 600px) {
+  .bet-grid {
+    gap: 7px;
+  }
+
+  .bet-card {
+    padding: 9px;
+  }
+
+  .bet-card-head {
+    margin-bottom: 4px;
+  }
+
+  .bet-controls-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
+    gap: 7px;
+    margin-bottom: 5px;
+  }
+
+  .control-label {
+    height: 16px;
+    margin-bottom: 3px;
+    font-size: 7px;
+  }
+
+  .stake-control,
+  .auto-input-wrap {
+    height: 34px;
+  }
+
+  .stake-control {
+    grid-template-columns: 25px minmax(0, 1fr) 25px;
+  }
+
+  .stake-control input,
+  .auto-input-wrap input {
+    font-size: 12px;
+  }
+
+  .stake-control button {
+    font-size: 14px;
+  }
+
+  .stake-math-btns {
+    gap: 2px;
+  }
+
+  .stake-math-btns button {
+    padding: 1px 4px;
+    font-size: 8px;
+  }
+
+  .quick-stakes {
+    gap: 3px;
+    margin-top: 3px;
+  }
+
+  .quick-stakes button {
+    min-height: 29px;
+    padding: 4px 1px;
+    font-size: 8.5px;
+  }
+
+  .bet-action-btn,
+  .bet-result-bar {
+    height: 42px;
+  }
+
+  .bet-card-foot {
+    margin-top: 5px;
+  }
+}
+
+/* Keep both control columns side by side on narrow phones */
+@media (max-width: 390px) {
+  .bet-controls-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
+    gap: 6px;
+  }
+}
