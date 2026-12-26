@@ -72,190 +72,186 @@ export default function BetPanel({
               <Target size={11} /> {parsedAuto.toFixed(2)}x
             </span>
           )}
+
+          {(isSlotWon || isSlotCrashed) && (
+            <span className={`bet-result-chip ${isSlotWon ? 'won' : 'lost'}`}>
+              {isSlotWon
+                ? `+${formatCoins(round.payout)}`
+                : `−${formatCoins(round.bet)}`}
+            </span>
+          )}
+
           <span className={`slot-state ${badgeClass}`}>{badgeLabel}</span>
         </div>
-      </div>
 
-      {/* Controls grid */}
-      <div className="bet-controls-grid">
-        <div className="bet-control-col">
-          <div className="control-label">
-            <span>STAKE</span>
-            <div className="stake-math-btns">
+        {/* Controls grid */}
+        <div className="bet-controls-grid">
+          <div className="bet-control-col">
+            <div className="control-label">
+              <span>STAKE</span>
+              <div className="stake-math-btns">
+                <button
+                  type="button"
+                  disabled={editLocked}
+                  onClick={() => onBetAmountChange(Math.max(1, Math.floor(numericBet / 2)))}
+                  title="Half stake"
+                >
+                  ½
+                </button>
+                <button
+                  type="button"
+                  disabled={editLocked}
+                  onClick={() => onBetAmountChange(Math.max(1, Math.min(coins || 1, numericBet * 2)))}
+                  title="Double stake"
+                >
+                  2×
+                </button>
+                <button
+                  type="button"
+                  disabled={editLocked || coins < 1}
+                  onClick={() => onBetAmountChange(Math.max(1, availableCoins || coins))}
+                  title="Max available"
+                >
+                  MAX
+                </button>
+              </div>
+            </div>
+
+            <div className="stake-control">
               <button
                 type="button"
                 disabled={editLocked}
-                onClick={() => onBetAmountChange(Math.max(1, Math.floor(numericBet / 2)))}
-                title="Half stake"
+                aria-label={`Decrease Bet ${index + 1}`}
+                onClick={() => onBetAmountChange(Math.max(1, numericBet - 10))}
               >
-                ½
+                −
               </button>
+              <input
+                aria-label={`Bet ${index + 1} amount`}
+                type="number"
+                inputMode="numeric"
+                min="1"
+                step="1"
+                disabled={editLocked}
+                value={betAmount}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  if (raw === '') {
+                    onBetAmountChange('');
+                    return;
+                  }
+                  const next = Math.max(1, Math.floor(Number(raw) || 1));
+                  onBetAmountChange(next);
+                }}
+              />
               <button
                 type="button"
                 disabled={editLocked}
-                onClick={() => onBetAmountChange(Math.max(1, Math.min(coins || 1, numericBet * 2)))}
-                title="Double stake"
+                aria-label={`Increase Bet ${index + 1}`}
+                onClick={() => onBetAmountChange(numericBet + 10)}
               >
-                2×
+                +
               </button>
-              <button
-                type="button"
-                disabled={editLocked || coins < 1}
-                onClick={() => onBetAmountChange(Math.max(1, availableCoins || coins))}
-                title="Max available"
-              >
-                MAX
-              </button>
+            </div>
+
+            <div className="quick-stakes">
+              {QUICK_STAKES.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  disabled={editLocked}
+                  className={numericBet === value ? 'selected' : ''}
+                  onClick={() => onBetAmountChange(value)}
+                >
+                  {value}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="stake-control">
-            <button
-              type="button"
-              disabled={editLocked}
-              aria-label={`Decrease Bet ${index + 1}`}
-              onClick={() => onBetAmountChange(Math.max(1, numericBet - 10))}
-            >
-              −
-            </button>
-            <input
-              aria-label={`Bet ${index + 1} amount`}
-              type="number"
-              inputMode="numeric"
-              min="1"
-              step="1"
-              disabled={editLocked}
-              value={betAmount}
-              onChange={(e) => {
-                const raw = e.target.value;
-                if (raw === '') {
-                  onBetAmountChange('');
-                  return;
-                }
-                const next = Math.max(1, Math.floor(Number(raw) || 1));
-                onBetAmountChange(next);
-              }}
-            />
-            <button
-              type="button"
-              disabled={editLocked}
-              aria-label={`Increase Bet ${index + 1}`}
-              onClick={() => onBetAmountChange(numericBet + 10)}
-            >
-              +
-            </button>
-          </div>
-
-          <div className="quick-stakes">
-            {QUICK_STAKES.map((value) => (
+          {/* Auto cashout column */}
+          <div className="bet-control-col">
+            <div className="control-label">
+              <span>AUTO CASHOUT</span>
               <button
-                key={value}
                 type="button"
+                role="switch"
+                aria-checked={autoEnabled}
+                aria-label={`Toggle auto cashout for Bet ${index + 1}`}
                 disabled={editLocked}
-                className={numericBet === value ? 'selected' : ''}
-                onClick={() => onBetAmountChange(value)}
+                className={`toggle-switch ${autoEnabled ? 'on' : ''}`}
+                onClick={onAutoToggle}
               >
-                {value}
+                <span />
               </button>
-            ))}
-          </div>
-        </div>
+            </div>
 
-        {/* Auto cashout column */}
-        <div className="bet-control-col">
-          <div className="control-label">
-            <span>AUTO CASHOUT</span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={autoEnabled}
-              aria-label={`Toggle auto cashout for Bet ${index + 1}`}
-              disabled={editLocked}
-              className={`toggle-switch ${autoEnabled ? 'on' : ''}`}
-              onClick={onAutoToggle}
-            >
-              <span />
-            </button>
-          </div>
-
-          <div className={`auto-input-wrap ${autoEnabled ? 'active' : 'muted'}`}>
-            <input
-              aria-label={`Bet ${index + 1} auto cashout multiplier`}
-              type="number"
-              inputMode="decimal"
-              min="1.01"
-              max="150"
-              step="0.1"
-              disabled={editLocked || !autoEnabled}
-              value={autoTarget}
-              onChange={(e) => onAutoTargetChange(e.target.value)}
-            />
-            <span className="auto-suffix">x</span>
-          </div>
-
-          <div className="quick-stakes">
-            {AUTO_PRESETS.map((preset) => (
-              <button
-                key={preset}
-                type="button"
+            <div className={`auto-input-wrap ${autoEnabled ? 'active' : 'muted'}`}>
+              <input
+                aria-label={`Bet ${index + 1} auto cashout multiplier`}
+                type="number"
+                inputMode="decimal"
+                min="1.01"
+                max="150"
+                step="0.1"
                 disabled={editLocked || !autoEnabled}
-                className={autoEnabled && Number(autoTarget) === preset ? 'selected auto-sel' : ''}
-                onClick={() => onAutoTargetChange(preset.toFixed(2))}
-              >
-                {preset}x
-              </button>
-            ))}
+                value={autoTarget}
+                onChange={(e) => onAutoTargetChange(e.target.value)}
+              />
+              <span className="auto-suffix">x</span>
+            </div>
+
+            <div className="quick-stakes">
+              {AUTO_PRESETS.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  disabled={editLocked || !autoEnabled}
+                  className={autoEnabled && Number(autoTarget) === preset ? 'selected auto-sel' : ''}
+                  onClick={() => onAutoTargetChange(preset.toFixed(2))}
+                >
+                  {preset}x
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Result of this round, then the action for the live or next round */}
-      {isSlotWon && (
-        <div className="bet-result-bar won">
-          <div className="result-left"><ShieldCheck size={17} /><strong>WON @ {Number(round.cashoutMultiplier).toFixed(2)}x</strong></div>
-          <div className="result-amount">+{formatCoins(round.payout)}</div>
-        </div>
-      )}
-      {isSlotCrashed && (
-        <div className="bet-result-bar lost">
-          <div className="result-left"><AlertTriangle size={16} /><strong>CRASHED {crashMultiplier ? `@ ${crashMultiplier.toFixed(2)}x` : ''}</strong></div>
-          <div className="result-amount">−{formatCoins(round.bet)}</div>
-        </div>
-      )}
-      {isSlotFlying ? (
-        <button type="button" className="bet-action-btn cash-action" onClick={onCashout} disabled={loading}>
-          <div className="action-left"><TrendingUp size={17} /><span>{loading ? 'CASHING OUT…' : 'CASH OUT'}</span></div>
-          <strong>{formatCoins(Math.floor(round.bet * liveMultiplier))} <small>COINS</small></strong>
-        </button>
-      ) : pendingBet ? (
-        <button type="button" className="bet-action-btn cancel-action" onClick={onToggleBet} disabled={loading}>
-          <div className="action-left">{queued ? <Clock3 size={16} /> : <X size={16} />}<span>{queued ? 'WAITING FOR NEXT ROUND · CANCEL' : 'CANCEL BET'}</span></div>
-          <strong>{formatCoins(pendingBet)} <small>COINS</small></strong>
-        </button>
-      ) : (
-        <button type="button" className="bet-action-btn place-action" onClick={onToggleBet} disabled={!canAfford || !validAuto || loading}>
-          <div className="action-left"><span>{!canAfford ? 'INSUFFICIENT COINS' : !validAuto ? 'INVALID AUTO (1.01–150x)' : phase === 'waiting' ? 'PLACE BET' : 'BET NEXT ROUND'}</span></div>
-          <strong>{formatCoins(numericBet)} <small>COINS</small></strong>
-        </button>
-      )}
+        
+        {isSlotFlying ? (
+          <button type="button" className="bet-action-btn cash-action" onClick={onCashout} disabled={loading}>
+            <div className="action-left"><TrendingUp size={17} /><span>{loading ? 'CASHING OUT…' : 'CASH OUT'}</span></div>
+            <strong>{formatCoins(Math.floor(round.bet * liveMultiplier))} <small>COINS</small></strong>
+          </button>
+        ) : pendingBet ? (
+          <button type="button" className="bet-action-btn cancel-action" onClick={onToggleBet} disabled={loading}>
+            <div className="action-left">{queued ? <Clock3 size={16} /> : <X size={16} />}<span>{queued ? 'WAITING FOR NEXT ROUND · CANCEL' : 'CANCEL BET'}</span></div>
+            <strong>{formatCoins(pendingBet)} <small>COINS</small></strong>
+          </button>
+        ) : (
+          <button type="button" className="bet-action-btn place-action" onClick={onToggleBet} disabled={!canAfford || !validAuto || loading}>
+            <div className="action-left"><span>{!canAfford ? 'INSUFFICIENT COINS' : !validAuto ? 'INVALID AUTO (1.01–150x)' : phase === 'waiting' ? 'PLACE BET' : 'BET NEXT ROUND'}</span></div>
+            <strong>{formatCoins(numericBet)} <small>COINS</small></strong>
+          </button>
+        )}
 
-      {/* Compact contextual footer */}
-      <div className="bet-card-foot">
-        <span>
-          {isSlotFlying
-            ? round.autoCashout
-              ? `Auto cashout armed at ${Number(round.autoCashout).toFixed(2)}x`
-              : 'Tap CASH OUT before the plane flies away'
-            : isSlotWon && isFlightActive
-              ? 'Winnings secured · Flight continues'
-              : queued
-                ? 'Automatically ready for next takeoff'
-                : armed
-                  ? 'Locked for next takeoff · Cancel anytime before launch'
-                  : 'Independent stake & auto-cashout'}
-        </span>
-        <span className="slot-tag">#{index + 1}</span>
-      </div>
+        {/* Compact contextual footer */}
+        <div className="bet-card-foot">
+          <span>
+            {isSlotFlying
+              ? round.autoCashout
+                ? `Auto cashout armed at ${Number(round.autoCashout).toFixed(2)}x`
+                : 'Tap CASH OUT before the plane flies away'
+              : isSlotWon && isFlightActive
+                ? 'Winnings secured · Flight continues'
+                : queued
+                  ? 'Automatically ready for next takeoff'
+                  : armed
+                    ? 'Locked for next takeoff · Cancel anytime before launch'
+                    : 'Independent stake & auto-cashout'}
+          </span>
+          <span className="slot-tag">#{index + 1}</span>
+        </div>
     </section>
   );
 }

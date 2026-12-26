@@ -1738,32 +1738,34 @@ button:disabled {
 
 
 
-
-
-/* SKYRUSH: Compact cashout result state on mobile */
-@media (max-width: 600px) {
-  .bet-card-won .bet-result-bar.won,
-  .bet-card-lost .bet-result-bar.lost {
-    height: 28px;
-    min-height: 28px;
-    padding: 0 8px;
-    margin: 3px 0;
-    border-radius: 6px;
-  }
-
-  .bet-card-won .result-left strong,
-  .bet-card-lost .result-left strong {
-    font-size: 9px;
-  }
-
-  .bet-card-won .result-amount,
-  .bet-card-lost .result-amount {
-    font-size: 10px;
-  }
-
-  .bet-card-won .result-left svg,
-  .bet-card-lost .result-left svg {
-    width: 13px;
-    height: 13px;
-  }
+/* Compact result indicator inside betting card header */
+.bet-result-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 6px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 800;
+  white-space: nowrap;
 }
+
+.bet-result-chip.won {
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.16);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.bet-result-chip.lost {
+  color: #fda4af;
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+}
+
+.bet-head-badges {
+  min-width: 0;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
